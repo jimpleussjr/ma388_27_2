@@ -28,7 +28,6 @@ format:
 .jg-tile{background:#f4f6fb;border:2px solid #cfd8ea;border-radius:8px;color:#0b3d91;font-weight:900;font-size:1.3rem;padding:16px 6px;cursor:pointer;transition:.12s;position:relative;font-family:inherit}
 .jg-tile:hover:not(:disabled){background:#fff3c4;border-color:#ffd54a;transform:translateY(-2px);box-shadow:0 6px 14px rgba(255,213,74,.35)}
 .jg-tile.used{background:#e9edf5;border-color:#e9edf5;color:transparent;cursor:default}
-.jg-dd{position:absolute;top:3px;right:4px;font-size:.55rem;background:#d32f2f;color:#fff;border-radius:4px;padding:1px 4px;letter-spacing:.04em}
 .jg-final{margin-top:16px;text-align:center}
 .jg-overlay{position:fixed;inset:0;background:rgba(6,20,50,.88);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
 .jg-overlay[hidden]{display:none}
@@ -104,7 +103,7 @@ const BOARD = [
     {v:100,q:"The run expectancy matrix entry for state \"000 0\" is about 0.48. What does that mean?",a:"With no runners on and no outs, a team scores an average of about 0.48 runs in the remainder of the inning.",src:"Lesson 9"},
     {v:200,q:"How is the run value of a single play computed from run expectancy?",a:"Run value = RE(end state) − RE(start state) + runs scored on the play.",src:"Lessons 9–10"},
     {v:300,q:"Why is the run value of a 2-run home run less than 2?",a:"The start state already had positive run expectancy, which is given up when the state resets; RV = RE(end) + 2 − RE(start).",src:"Lesson 10"},
-    {v:400,q:"What is the break-even stolen-base rate, and why is it so high?",a:"About 75%. A caught stealing costs an out and removes a runner, while a successful steal gains only a fraction of a run.",src:"Lesson 10",dd:true},
+    {v:400,q:"What is the break-even stolen-base rate, and why is it so high?",a:"About 75%. A caught stealing costs an out and removes a runner, while a successful steal gains only a fraction of a run.",src:"Lesson 10"},
     {v:500,q:"Run expectancy can be greater than 1 even though a run scores in less than half of innings. Why?",a:"RE is a mean of a right-skewed distribution: many innings score 0, but rallies produce several runs at once.",src:"Lesson 9"}
   ]},
   {cat:"Counts & Framing", clues:[
@@ -119,7 +118,7 @@ const BOARD = [
     {v:200,q:"How do you interpret β<sub>1</sub> in a logistic regression?",a:"The change in log-odds per one-unit increase in the predictor; exp(β<sub>1</sub>) is the odds ratio.",src:"Lesson 14"},
     {v:300,q:"When is a GAM preferable to a model with only linear terms?",a:"When a predictor's effect is nonlinear and smooth (e.g., location, or launch angle × exit velocity).",src:"Lessons 15, 26"},
     {v:400,q:"When should you use a random effect instead of a fixed effect?",a:"With many levels of a grouping variable, when you want to borrow strength and estimate one variance rather than a parameter per level.",src:"Lessons 16, 19"},
-    {v:500,q:"What does a random intercept for batter capture in a hit-probability model?",a:"Batter-to-batter variation in baseline hit probability, with estimates shrunk toward the overall mean.",src:"Lessons 16, 19",dd:true}
+    {v:500,q:"What does a random intercept for batter capture in a hit-probability model?",a:"Batter-to-batter variation in baseline hit probability, with estimates shrunk toward the overall mean.",src:"Lessons 16, 19"}
   ]},
   {cat:"Simulation & Streaks", clues:[
     {v:100,q:"Why do we set a seed before a simulation?",a:"For reproducibility — the same seed and draw sequence reproduce identical results.",src:"Lesson 20"},
@@ -148,10 +147,23 @@ const KEY = "ma388-jeopardy-v1";
 let used = new Set();
 let scores = [0, 0, 0];
 let names = ["Team 1", "Team 2", "Team 3"];
+let dds = new Set();
 let cur = null;
 
+// Pick 2 hidden Daily Double tiles at random. The badge is never shown on the
+// board, so cadets cannot tell which clues are Daily Doubles until they open one.
+function randomizeDD(){
+  const all = [];
+  BOARD.forEach((c, ci) => c.clues.forEach((_, ri) => all.push(ci + "-" + ri)));
+  for (let i = all.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  dds = new Set(all.slice(0, 2));
+}
+
 function save(){
-  try { localStorage.setItem(KEY, JSON.stringify({used:[...used], scores, names})); } catch(e){}
+  try { localStorage.setItem(KEY, JSON.stringify({used:[...used], scores, names, dds:[...dds]})); } catch(e){}
 }
 function load(){
   try {
@@ -160,8 +172,10 @@ function load(){
       used = new Set(s.used || []);
       if (Array.isArray(s.scores) && s.scores.length === 3) scores = s.scores;
       if (Array.isArray(s.names) && s.names.length === 3) names = s.names;
+      if (Array.isArray(s.dds) && s.dds.length === 2) dds = new Set(s.dds);
     }
   } catch(e){}
+  if (dds.size !== 2) randomizeDD();
 }
 
 function toast(msg){
@@ -207,7 +221,7 @@ function renderBoard(){
       b.className = "jg-tile" + (used.has(key) ? " used" : "");
       b.disabled = used.has(key);
       if (!used.has(key)){
-        b.innerHTML = clue.v + (clue.dd ? '<span class="jg-dd">DD</span>' : '');
+        b.textContent = clue.v;
       }
       b.addEventListener("click", () => openClue(ci, ri, key));
       col.appendChild(b);
@@ -216,18 +230,19 @@ function renderBoard(){
   });
 }
 
-function valueOf(clue){ return clue.v * (clue.dd ? 2 : 1); }
+function clueValue(key, clue){ return clue.v * (dds.has(key) ? 2 : 1); }
 
 function openClue(ci, ri, key){
-  cur = {key, clue: BOARD[ci].clues[ri], cat: BOARD[ci].cat};
-  document.getElementById("mCat").textContent = BOARD[ci].cat + (cur.clue.dd ? "  •  DAILY DOUBLE" : "");
-  document.getElementById("mQ").textContent = cur.clue.q;
-  document.getElementById("mA").textContent = cur.clue.a;
+  const isDD = dds.has(key);
+  cur = {key, clue: BOARD[ci].clues[ri], cat: BOARD[ci].cat, dd: isDD};
+  document.getElementById("mCat").textContent = BOARD[ci].cat + (isDD ? "  •  DAILY DOUBLE" : "");
+  document.getElementById("mQ").innerHTML = cur.clue.q;
+  document.getElementById("mA").innerHTML = cur.clue.a;
   document.getElementById("mSrc").textContent = "Source: " + cur.clue.src;
   document.getElementById("mA").hidden = true;
   document.getElementById("mSrc").hidden = true;
   document.getElementById("revealWrap").style.display = "";
-  document.getElementById("mVal").textContent = "Value: " + valueOf(cur.clue) + (cur.clue.dd ? " (doubled)" : "");
+  document.getElementById("mVal").textContent = "Value: " + clueValue(key, cur.clue) + (isDD ? " (doubled)" : "");
   buildScoreButtons();
   document.getElementById("overlay").hidden = false;
 }
@@ -235,13 +250,13 @@ function openClue(ci, ri, key){
 function openFinal(){
   cur = {key:null, clue: FINAL, cat: FINAL.cat};
   document.getElementById("mCat").textContent = "FINAL JEOPARDY";
-  document.getElementById("mQ").textContent = FINAL.q;
-  document.getElementById("mA").textContent = FINAL.a;
+  document.getElementById("mQ").innerHTML = FINAL.q;
+  document.getElementById("mA").innerHTML = FINAL.a;
   document.getElementById("mSrc").textContent = "Source: " + FINAL.src;
   document.getElementById("mA").hidden = true;
   document.getElementById("mSrc").hidden = true;
   document.getElementById("revealWrap").style.display = "";
-  document.getElementById("mVal").textContent = "Have teams wager before revealing.";
+  document.getElementById("mVal").textContent = "Enter each team's wager before revealing.";
   buildScoreButtons();
   document.getElementById("overlay").hidden = false;
 }
@@ -249,13 +264,21 @@ function openFinal(){
 function buildScoreButtons(){
   const el = document.getElementById("mScore");
   el.innerHTML = "";
-  const val = cur && cur.clue.v ? valueOf(cur.clue) : 0;
+  const isFinal = !cur.key;
+  const val = isFinal ? 0 : clueValue(cur.key, cur.clue);
   names.forEach((n, i) => {
     const d = document.createElement("div");
     d.className = "jg-sb";
-    d.innerHTML = '<span class="nm">' + n.replace(/</g,"&lt;") + '</span>' +
-      '<button class="plus" data-t="' + i + '" data-s="1">+' + (val || "?") + '</button>' +
-      '<button class="minus" data-t="' + i + '" data-s="-1">−' + (val || "?") + '</button>';
+    if (isFinal){
+      d.innerHTML = '<span class="nm">' + n.replace(/</g,"&lt;") + '</span>' +
+        '<input class="jg-wager" data-t="' + i + '" type="number" min="0" step="100" value="0" aria-label="Wager">' +
+        '<button class="plus" data-t="' + i + '" data-s="1" title="Award wager">+</button>' +
+        '<button class="minus" data-t="' + i + '" data-s="-1" title="Deduct wager">−</button>';
+    } else {
+      d.innerHTML = '<span class="nm">' + n.replace(/</g,"&lt;") + '</span>' +
+        '<button class="plus" data-t="' + i + '" data-s="1">+' + val + '</button>' +
+        '<button class="minus" data-t="' + i + '" data-s="-1">−' + val + '</button>';
+    }
     el.appendChild(d);
   });
   el.querySelectorAll("button").forEach(b => {
@@ -263,7 +286,13 @@ function buildScoreButtons(){
       const i = +e.target.dataset.t;
       const sign = +e.target.dataset.s;
       if (!cur) return;
-      const v = valueOf(cur.clue);
+      let v;
+      if (isFinal){
+        const inp = el.querySelector('.jg-wager[data-t="' + i + '"]');
+        v = Math.abs(parseFloat(inp && inp.value) || 0);
+      } else {
+        v = clueValue(cur.key, cur.clue);
+      }
       scores[i] += sign * v;
       save();
       renderTeams();
@@ -302,7 +331,9 @@ document.addEventListener("keydown", e => {
   }
 });
 document.getElementById("btnResetBoard").addEventListener("click", () => {
-  if (confirm("Clear all used tiles?")){ used = new Set(); save(); renderBoard(); }
+  if (confirm("Clear all used tiles? This also re-rolls the Daily Doubles.")){
+    used = new Set(); randomizeDD(); save(); renderBoard();
+  }
 });
 document.getElementById("btnResetScores").addEventListener("click", () => {
   if (confirm("Reset all team scores to zero?")){ scores = [0,0,0]; save(); renderTeams(); }
