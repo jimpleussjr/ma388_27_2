@@ -1,0 +1,315 @@
+---
+title: "MA388 Review Jeopardy"
+format:
+  html:
+    page-layout: full
+---
+
+```{=html}
+<style>
+.jg-wrap{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:1400px;margin:0 auto;padding:6px 4px 40px;color:#102040}
+.jg-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.jg-head h2{font-size:1.45rem;margin:0;color:#0b3d91;font-weight:800;letter-spacing:.01em}
+.jg-sub{color:#5b6b85;font-size:.9rem;max-width:640px}
+.jg-ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.jg-btn{background:#0b3d91;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:.85rem;cursor:pointer;transition:.12s}
+.jg-btn:hover{background:#124fb8}
+.jg-btn.alt{background:#fff;color:#0b3d91;border:2px solid #0b3d91}
+.jg-btn.alt:hover{background:#eaf0ff}
+.jg-btn.red{background:#c62828}
+.jg-btn.red:hover{background:#a31f1f}
+.jg-teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.jg-team{background:linear-gradient(135deg,#0b3d91,#124fb8);color:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:space-between;box-shadow:0 4px 14px rgba(11,61,145,.18)}
+.jg-name{background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,.5);color:#fff;font-weight:700;font-size:1rem;width:100%;outline:none;padding:2px 0}
+.jg-pts{font-size:1.5rem;font-weight:900;color:#ffd54a;white-space:nowrap;margin-left:6px}
+.jg-board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.jg-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.jg-cathead{background:linear-gradient(180deg,#0b3d91,#09306f);color:#fff;text-align:center;font-weight:800;font-size:.78rem;line-height:1.15;padding:10px 6px;border-radius:8px;min-height:66px;display:flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:.03em}
+.jg-tile{background:#f4f6fb;border:2px solid #cfd8ea;border-radius:8px;color:#0b3d91;font-weight:900;font-size:1.3rem;padding:16px 6px;cursor:pointer;transition:.12s;position:relative;font-family:inherit}
+.jg-tile:hover:not(:disabled){background:#fff3c4;border-color:#ffd54a;transform:translateY(-2px);box-shadow:0 6px 14px rgba(255,213,74,.35)}
+.jg-tile.used{background:#e9edf5;border-color:#e9edf5;color:transparent;cursor:default}
+.jg-dd{position:absolute;top:3px;right:4px;font-size:.55rem;background:#d32f2f;color:#fff;border-radius:4px;padding:1px 4px;letter-spacing:.04em}
+.jg-final{margin-top:16px;text-align:center}
+.jg-overlay{position:fixed;inset:0;background:rgba(6,20,50,.88);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.jg-overlay[hidden]{display:none}
+.jg-modal{background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:24px 26px;box-shadow:0 24px 70px rgba(0,0,0,.5);animation:jgin .16s ease-out}
+@keyframes jgin{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
+.jg-mcat{color:#c62828;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;margin-bottom:8px}
+.jg-mq{font-size:1.55rem;line-height:1.36;color:#102040;font-weight:600}
+.jg-ma{background:#eef7ee;border-left:5px solid #2e7d32;padding:14px 16px;margin-top:16px;border-radius:6px;color:#14361a;font-size:1.15rem;line-height:1.4}
+.jg-src{color:#5b6b85;font-size:.82rem;margin-top:8px;font-style:italic}
+.jg-score{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;border-top:1px solid #e3e9f3;padding-top:16px}
+.jg-sb{display:flex;align-items:center;gap:6px;background:#f4f6fb;border-radius:10px;padding:6px 8px}
+.jg-sb .nm{font-weight:700;font-size:.85rem;color:#0b3d91;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jg-sb button{border:none;border-radius:6px;padding:5px 9px;font-weight:800;cursor:pointer;font-size:.8rem}
+.jg-sb .plus{background:#2e7d32;color:#fff}
+.jg-sb .minus{background:#c62828;color:#fff}
+.jg-modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.jg-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#102040;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:10000;opacity:0;transition:opacity .2s;pointer-events:none}
+.jg-toast.show{opacity:1}
+@media(max-width:900px){
+  .jg-board{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .jg-teams{grid-template-columns:1fr}
+  .jg-mq{font-size:1.25rem}
+  .jg-cathead{font-size:.7rem;min-height:56px}
+}
+</style>
+
+<div class="jg-wrap">
+  <div class="jg-head">
+    <div>
+      <h2>MA388 Review Jeopardy</h2>
+      <div class="jg-sub">Whole-course review. Pick a tile, let a team answer, then score it. Two tiles are Daily Doubles (double points). Finish with Final Jeopardy.</div>
+    </div>
+    <div class="jg-ctrl">
+      <button class="jg-btn alt" id="btnResetBoard">Reset board</button>
+      <button class="jg-btn alt" id="btnResetScores">Reset scores</button>
+    </div>
+  </div>
+
+  <div class="jg-teams" id="teams"></div>
+  <div class="jg-board" id="board"></div>
+  <div class="jg-final"><button class="jg-btn red" id="btnFinal">Final Jeopardy</button></div>
+</div>
+
+<div class="jg-overlay" id="overlay" hidden>
+  <div class="jg-modal" role="dialog" aria-modal="true">
+    <div class="jg-mcat" id="mCat"></div>
+    <div class="jg-mq" id="mQ"></div>
+    <div style="margin-top:18px" id="revealWrap">
+      <button class="jg-btn" id="btnReveal">Reveal Answer</button>
+    </div>
+    <div class="jg-ma" id="mA" hidden></div>
+    <div class="jg-src" id="mSrc" hidden></div>
+    <div class="jg-score" id="mScore"></div>
+    <div class="jg-modal-foot">
+      <span class="jg-sub" id="mVal"></span>
+      <button class="jg-btn alt" id="btnClose">Close tile</button>
+    </div>
+  </div>
+</div>
+
+<div class="jg-toast" id="toast"></div>
+
+<script>
+const BOARD = [
+  {cat:"Runs & Wins", clues:[
+    {v:100,q:"In the model Wpct = β<sub>0</sub> + β<sub>1</sub>·RD, what does β<sub>1</sub> represent?",a:"The expected change in a team's win percentage for each additional run of run differential.",src:"Lessons 6–7"},
+    {v:200,q:"In the Pythagorean model Wpct = R<sup>k</sup> / (R<sup>k</sup> + RA<sup>k</sup>), what does the exponent k control?",a:"How strongly the runs scored–to–allowed ratio translates into wins — the shape of the curve (typically k ≈ 1.8–2).",src:"Lesson 7"},
+    {v:300,q:"How do you estimate k in log(W/L) = k·log(R/RA)?",a:"Fit a no-intercept linear regression of log(W/L) on log(R/RA); the slope is the estimate of k.",src:"Lesson 7"},
+    {v:400,q:"A team scores 800 runs and allows 700. With k ≈ 1.83, is its predicted win% above or below .500?",a:"Above .500 — it scores more than it allows, so the Pythagorean prediction is roughly .56.",src:"Lesson 7"},
+    {v:500,q:"Roughly how many runs of run differential equal one win?",a:"About 10 runs ≈ 1 win (so ~100 runs of differential ≈ 10 wins).",src:"Lessons 6–7"}
+  ]},
+  {cat:"Value of Plays", clues:[
+    {v:100,q:"The run expectancy matrix entry for state \"000 0\" is about 0.48. What does that mean?",a:"With no runners on and no outs, a team scores an average of about 0.48 runs in the remainder of the inning.",src:"Lesson 9"},
+    {v:200,q:"How is the run value of a single play computed from run expectancy?",a:"Run value = RE(end state) − RE(start state) + runs scored on the play.",src:"Lessons 9–10"},
+    {v:300,q:"Why is the run value of a 2-run home run less than 2?",a:"The start state already had positive run expectancy, which is given up when the state resets; RV = RE(end) + 2 − RE(start).",src:"Lesson 10"},
+    {v:400,q:"What is the break-even stolen-base rate, and why is it so high?",a:"About 75%. A caught stealing costs an out and removes a runner, while a successful steal gains only a fraction of a run.",src:"Lesson 10",dd:true},
+    {v:500,q:"Run expectancy can be greater than 1 even though a run scores in less than half of innings. Why?",a:"RE is a mean of a right-skewed distribution: many innings score 0, but rallies produce several runs at once.",src:"Lesson 9"}
+  ]},
+  {cat:"Counts & Framing", clues:[
+    {v:100,q:"What is catcher framing?",a:"A catcher's ability to get pitches near or outside the strike zone called strikes through presentation and receiving.",src:"Lesson 13"},
+    {v:200,q:"Why is a catcher's raw called-strike rate a biased measure of framing?",a:"It is confounded — especially by pitch location, but also by the pitchers and batters a catcher works with.",src:"Lesson 13"},
+    {v:300,q:"What do swinging tendencies by count describe?",a:"How often batters swing (or take) in each count — for example, protecting the plate with two strikes.",src:"Lesson 11"},
+    {v:400,q:"Why adjust for pitch location before comparing catchers' framing?",a:"Location overwhelmingly drives called strikes, and different catchers receive different mixes of locations.",src:"Lessons 13–15"},
+    {v:500,q:"What visualization shows a catcher's framing ability across the zone?",a:"A heat map or contour plot of called-strike probability over plate_x and plate_z.",src:"Lesson 13"}
+  ]},
+  {cat:"Modeling", clues:[
+    {v:100,q:"For a binary outcome, what distribution and link function does logistic regression use?",a:"A Bernoulli outcome with the logit link, log(π / (1 − π)).",src:"Lesson 14"},
+    {v:200,q:"How do you interpret β<sub>1</sub> in a logistic regression?",a:"The change in log-odds per one-unit increase in the predictor; exp(β<sub>1</sub>) is the odds ratio.",src:"Lesson 14"},
+    {v:300,q:"When is a GAM preferable to a model with only linear terms?",a:"When a predictor's effect is nonlinear and smooth (e.g., location, or launch angle × exit velocity).",src:"Lessons 15, 26"},
+    {v:400,q:"When should you use a random effect instead of a fixed effect?",a:"With many levels of a grouping variable, when you want to borrow strength and estimate one variance rather than a parameter per level.",src:"Lessons 16, 19"},
+    {v:500,q:"What does a random intercept for batter capture in a hit-probability model?",a:"Batter-to-batter variation in baseline hit probability, with estimates shrunk toward the overall mean.",src:"Lessons 16, 19",dd:true}
+  ]},
+  {cat:"Simulation & Streaks", clues:[
+    {v:100,q:"Why do we set a seed before a simulation?",a:"For reproducibility — the same seed and draw sequence reproduce identical results.",src:"Lesson 20"},
+    {v:200,q:"How would you simulate a 162-game season with win probability p?",a:"Draw 162 independent Bernoulli(p) outcomes and count the wins; repeat many times.",src:"Lessons 20–21"},
+    {v:300,q:"In streak analysis, what is the null model?",a:"Simulated streaks assuming independent at-bats at the player's observed rate.",src:"Lessons 22–23"},
+    {v:400,q:"How do you judge whether a 30-game hit streak is unusual?",a:"Compare the observed streak to the distribution of streak lengths from the simulation (a percentile or p-value).",src:"Lessons 22–23"},
+    {v:500,q:"True or false: after 10 straight losses a team is \"due\" for a win.",a:"False — games are treated as independent (memoryless), so the next-game probability is unchanged.",src:"Lesson 21"}
+  ]},
+  {cat:"Sabermetrics", clues:[
+    {v:100,q:"Which two batted-ball characteristics best predict hit probability?",a:"Exit velocity (launch speed) and launch angle.",src:"Lesson 26"},
+    {v:200,q:"What is BABIP and what does it measure?",a:"Batting average on balls in play = (H − HR)/(AB − SO − HR + SF); it reflects placement, defense, and luck on balls in play.",src:"Lesson 30"},
+    {v:300,q:"What does OPS+ do that plain OPS does not?",a:"It adjusts for league average (era) and park, and scales to 100 so players from different eras can be compared.",src:"Lesson 30"},
+    {v:400,q:"What is a linear weights model?",a:"BattingRuns = w<sub>1</sub>·1B + w<sub>2</sub>·2B + w<sub>3</sub>·3B + w<sub>4</sub>·HR, where the weights are the run values of each event.",src:"Lesson 32"},
+    {v:500,q:"With Lindsey's weights (0.41, 0.82, 1.06, 1.42), does slugging percentage overvalue triples and home runs?",a:"True — SLG counts 3 and 4 bases, but their run values are only about 1.06 and 1.42.",src:"Lessons 32–33"}
+  ]}
+];
+
+const FINAL = {
+  cat:"Final Jeopardy",
+  q:"This quantity — RE(end) − RE(start) + runs scored — values any play and is the foundation of linear weights.",
+  a:"The run value of a play.",
+  src:"Lessons 9–10, 32"
+};
+
+const KEY = "ma388-jeopardy-v1";
+let used = new Set();
+let scores = [0, 0, 0];
+let names = ["Team 1", "Team 2", "Team 3"];
+let cur = null;
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({used:[...used], scores, names})); } catch(e){}
+}
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s){
+      used = new Set(s.used || []);
+      if (Array.isArray(s.scores) && s.scores.length === 3) scores = s.scores;
+      if (Array.isArray(s.names) && s.names.length === 3) names = s.names;
+    }
+  } catch(e){}
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove("show"), 1400);
+}
+
+function renderTeams(){
+  const el = document.getElementById("teams");
+  el.innerHTML = "";
+  names.forEach((n, i) => {
+    const d = document.createElement("div");
+    d.className = "jg-team";
+    d.innerHTML =
+      '<input class="jg-name" data-i="' + i + '" value="' + n.replace(/"/g,"&quot;") + '" aria-label="Team name">' +
+      '<div class="jg-pts">' + scores[i] + '</div>';
+    el.appendChild(d);
+  });
+  el.querySelectorAll(".jg-name").forEach(inp => {
+    inp.addEventListener("input", e => {
+      names[+e.target.dataset.i] = e.target.value;
+      save();
+    });
+  });
+}
+
+function renderBoard(){
+  const el = document.getElementById("board");
+  el.innerHTML = "";
+  BOARD.forEach((cat, ci) => {
+    const col = document.createElement("div");
+    col.className = "jg-col";
+    const head = document.createElement("div");
+    head.className = "jg-cathead";
+    head.textContent = cat.cat;
+    col.appendChild(head);
+    cat.clues.forEach((clue, ri) => {
+      const key = ci + "-" + ri;
+      const b = document.createElement("button");
+      b.className = "jg-tile" + (used.has(key) ? " used" : "");
+      b.disabled = used.has(key);
+      if (!used.has(key)){
+        b.innerHTML = clue.v + (clue.dd ? '<span class="jg-dd">DD</span>' : '');
+      }
+      b.addEventListener("click", () => openClue(ci, ri, key));
+      col.appendChild(b);
+    });
+    el.appendChild(col);
+  });
+}
+
+function valueOf(clue){ return clue.v * (clue.dd ? 2 : 1); }
+
+function openClue(ci, ri, key){
+  cur = {key, clue: BOARD[ci].clues[ri], cat: BOARD[ci].cat};
+  document.getElementById("mCat").textContent = BOARD[ci].cat + (cur.clue.dd ? "  •  DAILY DOUBLE" : "");
+  document.getElementById("mQ").textContent = cur.clue.q;
+  document.getElementById("mA").textContent = cur.clue.a;
+  document.getElementById("mSrc").textContent = "Source: " + cur.clue.src;
+  document.getElementById("mA").hidden = true;
+  document.getElementById("mSrc").hidden = true;
+  document.getElementById("revealWrap").style.display = "";
+  document.getElementById("mVal").textContent = "Value: " + valueOf(cur.clue) + (cur.clue.dd ? " (doubled)" : "");
+  buildScoreButtons();
+  document.getElementById("overlay").hidden = false;
+}
+
+function openFinal(){
+  cur = {key:null, clue: FINAL, cat: FINAL.cat};
+  document.getElementById("mCat").textContent = "FINAL JEOPARDY";
+  document.getElementById("mQ").textContent = FINAL.q;
+  document.getElementById("mA").textContent = FINAL.a;
+  document.getElementById("mSrc").textContent = "Source: " + FINAL.src;
+  document.getElementById("mA").hidden = true;
+  document.getElementById("mSrc").hidden = true;
+  document.getElementById("revealWrap").style.display = "";
+  document.getElementById("mVal").textContent = "Have teams wager before revealing.";
+  buildScoreButtons();
+  document.getElementById("overlay").hidden = false;
+}
+
+function buildScoreButtons(){
+  const el = document.getElementById("mScore");
+  el.innerHTML = "";
+  const val = cur && cur.clue.v ? valueOf(cur.clue) : 0;
+  names.forEach((n, i) => {
+    const d = document.createElement("div");
+    d.className = "jg-sb";
+    d.innerHTML = '<span class="nm">' + n.replace(/</g,"&lt;") + '</span>' +
+      '<button class="plus" data-t="' + i + '" data-s="1">+' + (val || "?") + '</button>' +
+      '<button class="minus" data-t="' + i + '" data-s="-1">−' + (val || "?") + '</button>';
+    el.appendChild(d);
+  });
+  el.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", e => {
+      const i = +e.target.dataset.t;
+      const sign = +e.target.dataset.s;
+      if (!cur) return;
+      const v = valueOf(cur.clue);
+      scores[i] += sign * v;
+      save();
+      renderTeams();
+      toast((names[i] || ("Team " + (i+1))) + " " + (sign > 0 ? "+" : "−") + v);
+    });
+  });
+}
+
+function reveal(){
+  document.getElementById("mA").hidden = false;
+  document.getElementById("mSrc").hidden = false;
+  document.getElementById("revealWrap").style.display = "none";
+}
+
+function closeClue(){
+  if (cur && cur.key) {
+    used.add(cur.key);
+    save();
+    renderBoard();
+  }
+  document.getElementById("overlay").hidden = true;
+  cur = null;
+}
+
+document.getElementById("btnReveal").addEventListener("click", reveal);
+document.getElementById("btnClose").addEventListener("click", closeClue);
+document.getElementById("btnFinal").addEventListener("click", openFinal);
+document.getElementById("overlay").addEventListener("click", e => {
+  if (e.target.id === "overlay") closeClue();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeClue();
+  if (e.key === " " && !document.getElementById("overlay").hidden){
+    if (!document.getElementById("mA").hidden) return;
+    e.preventDefault(); reveal();
+  }
+});
+document.getElementById("btnResetBoard").addEventListener("click", () => {
+  if (confirm("Clear all used tiles?")){ used = new Set(); save(); renderBoard(); }
+});
+document.getElementById("btnResetScores").addEventListener("click", () => {
+  if (confirm("Reset all team scores to zero?")){ scores = [0,0,0]; save(); renderTeams(); }
+});
+
+load();
+renderTeams();
+renderBoard();
+</script>
+```
